@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Peace &amp; Modal Verbs</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+    </style>
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        #app-wrapper {
+            width: 100%;
+            height: 100%;
+            overflow-auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .game-box {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .instructions {
+            background: #f0f4ff;
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .progress-section {
+            margin-bottom: 25px;
+        }
+
+        .progress-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .column-title {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .word-item, .definition-item {
+            padding: 15px;
+            background: #f8f9ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            text-align: center;
+        }
+
+        .word-item:hover:not(.locked), 
+        .definition-item:hover:not(.locked) {
+            background: #f0f1ff;
+            transform: scale(1.02);
+            border-color: #764ba2;
+        }
+
+        .word-item.selected, 
+        .definition-item.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .word-item.locked, 
+        .definition-item.locked {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-color: #0d6b63;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .word-item.locked:hover, 
+        .definition-item.locked:hover {
+            transform: none;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+            display: block;
+        }
+
+        .completion-box {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            display: none;
+        }
+
+        .completion-box.show {
+            display: block;
+        }
+
+        .completion-box h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .completion-box .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .completion-box p {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            background: #f8f9ff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #333;
+        }
+
+        .stats p {
+            margin: 8px 0;
+            font-size: 1em;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu-btn .emoji {
+            display: block;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .menu-btn .status {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .back-btn button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9ff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            background: #f0f1ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .textarea-group {
+            margin-bottom: 20px;
+        }
+
+        .textarea-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .textarea-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s ease;
+        }
+
+        .textarea-group textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .textarea-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .textarea-group input[type="text"]:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .hint-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-size: 0.95em;
+        }
+
+        .question-box {
+            background: #f8f9ff;
+            padding: 15px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+
+        .question-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .question-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .vocabulary-box {
+            background: #e8f4f8;
+            border: 2px solid #17a2b8;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .vocabulary-box h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .vocabulary-box p {
+            color: #0c5460;
+            line-height: 1.6;
+            font-size: 0.9em;
+        }
+
+        .activity-hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-box {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .completion-box {
+                padding: 40px 20px;
+            }
+
+            .completion-box h2 {
+                font-size: 1.8em;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app-wrapper">
+   <div class="container">
+    <header>
+     <h1>🌍 World Peace &amp; Modal Verbs</h1>
+     <p class="subtitle">Learn with "Where Is The Love?" - The Black Eyed Peas</p>
+    </header>
+    <div class="game-box" id="intro-section">
+     <h2 style="color: #667eea; margin-bottom: 20px; text-align: center; font-size: 1.5em;">👋 Welcome, Student!</h2>
+     <p style="color: #555; text-align: center; margin-bottom: 30px; font-size: 1.1em;">Please enter your information to get started.</p>
+     <div class="textarea-group" style="max-width: 400px; margin: 0 auto;"><label for="student-name"><strong>📝 Your Name</strong></label> <input type="text" id="student-name" placeholder="Enter your full name"> <label for="student-class" style="margin-top: 20px;"><strong>🏫 Your Class</strong></label> <input type="text" id="student-class" placeholder="e.g., XI-1, XI-2">
+     </div>
+     <div class="button-group" style="justify-content: center; margin-top: 30px;"><button type="button" class="btn btn-primary" onclick="handleStartActivities()">Start Learning 🚀</button>
+     </div>
+    </div><!-- Menu Section -->
+    <div class="game-box activity-hidden" id="menu-section">
+     <h2 style="color: #667eea; margin-bottom: 10px; text-align: center; font-size: 1.5em;">📋 Choose an Activity</h2>
+     <p style="color: #555; text-align: center; margin-bottom: 30px; font-size: 1em;">Hi <span id="menu-student-name" style="font-weight: 600; color: #667eea;"></span>! Select which part you'd like to work on:</p>
+     <div class="menu-grid"><button type="button" class="menu-btn" onclick="handleGoToActivity('vocab')"><span class="emoji">📚</span><span>Part 1: Vocabulary Match</span><span class="status" id="status-vocab">Not Started</span></button> <button type="button" class="menu-btn" onclick="handleGoToActivity('listening')"><span class="emoji">🎧</span><span>Part 2: Listening Task</span><span class="status" id="status-listening">Not Started</span></button> <button type="button" class="menu-btn" onclick="handleGoToActivity('grammar')"><span class="emoji">✏️</span><span>Part 3: Modal Verbs Review</span><span class="status" id="status-grammar">Not Started</span></button> <button type="button" class="menu-btn" onclick="handleGoToActivity('hortatory')"><span class="emoji">💬</span><span>Part 4: Hortatory Task</span><span class="status" id="status-hortatory">Not Started</span></button> <button type="button" class="menu-btn" onclick="handleGoToActivity('analytical')"><span class="emoji">🔮</span><span>Part 5: Analytical Task</span><span class="status" id="status-analytical">Not Started</span></button> <button type="button" class="menu-btn" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); cursor: not-allowed; opacity: 0.7;" disabled><span class="emoji">🎉</span><span>Complete All Parts</span><span class="status">Then Finish!</span></button>
+     </div>
+     <div class="progress-section" style="margin-top: 30px;">
+      <div class="progress-label">
+       Overall Progress: <span id="overall-progress-text">0/5</span>
+      </div>
+      <div class="progress-bar">
+       <div class="progress-fill" id="overall-progress-fill"></div>
+      </div>
+     </div>
+    </div><!-- Part 1: Vocabulary -->
+    <div class="game-box activity-hidden" id="vocab-section">
+     <h2 style="color: #667eea; margin-bottom: 20px;">📚 Part 1: Vocabulary Match</h2>
+     <div class="instructions">
+      <strong>How to play:</strong> Click a word on the left, then click its definition on the right to lock the pair. The pair will turn green when matched correctly! 🎯
+     </div>
+     <div class="progress-section">
+      <div class="progress-label">
+       Progress: <span id="progress-text">0/4</span>
+      </div>
+      <div class="progress-bar">
+       <div class="progress-fill" id="progress-fill"></div>
+      </div>
+     </div>
+     <div class="game-grid">
+      <div class="column">
+       <div class="column-title">
+        Words
+       </div>
+       <div id="words-column"></div>
+      </div>
+      <div class="column">
+       <div class="column-title">
+        Definitions
+       </div>
+       <div id="definitions-column"></div>
+      </div>
+     </div>
+     <div id="feedback-message" class="message"></div>
+     <div class="button-group">
+      <button type="button" class="btn btn-secondary" onclick="handleBackToMenu()">← Back to Menu</button><button type="button" class="btn btn-primary" onclick="handleMarkVocabComplete()">Next Activity →</button>
+     </div>
+    </div><!-- Part 2: Listening -->
+    <div class="game-box activity-hidden" id="listening-section">
+     <h2 style="color: #667eea; margin-bottom: 20px;">🎧 Part 2: Listening &amp; Identifying Problems</h2>
+     <div class="question-box">
+      <h3>Check the problems mentioned in the song lyrics:</h3>
+     </div>
+     <div id="listening-container" class="checkbox-group"></div>
+     <div class="textarea-group">
+      <label><strong>💭 Discussion Question: Why do they think the love is gone?</strong></label> <textarea id="discussion-answer" placeholder="Write your answer here..."></textarea>
+     </div>
+     <div id="listening-message" class="message"></div>
+     <div class="button-group">
+      <button type="button" class="btn btn-secondary" onclick="handleBackToMenu()">← Back to Menu</button><button type="button" class="btn btn-primary" onclick="handleCompleteListening()">Next Activity →</button>
+     </div>
+    </div><!-- Part 3: Grammar -->
+    <div class="game-box activity-hidden" id="grammar-section">
+     <h2 style="color: #667eea; margin-bottom: 20px;">✏️ Part 3: Modal Verbs Review</h2>
+     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+      <div class="question-box">
+       <h3 style="color: #d63031;">🎯 Hortatory Text</h3>
+       <p><strong>Purpose:</strong> Persuade someone to do something</p>
+       <p><strong>Keywords:</strong> Should, Must, Have to</p>
+       <p><strong>Example:</strong> "We should help each other"</p>
+      </div>
+      <div class="question-box">
+       <h3 style="color: #0984e3;">📊 Analytical Text</h3>
+       <p><strong>Purpose:</strong> Analyze and predict</p>
+       <p><strong>Keywords:</strong> Could, Might, Will</p>
+       <p><strong>Example:</strong> "The world could be peaceful"</p>
+      </div>
+     </div>
+     <div class="hint-box">
+      💡 <strong>Remember:</strong> Modal verbs help us express possibility, obligation, and advice. They are powerful in both persuasive and analytical writing!
+     </div>
+     <div class="button-group" style="justify-content: center;">
+      <button type="button" class="btn btn-secondary" onclick="handleBackToMenu()">← Back to Menu</button><button type="button" class="btn btn-primary" onclick="handleMarkGrammarComplete()">Next Activity →</button>
+     </div>
+    </div><!-- Part 4: Hortatory -->
+    <div class="game-box activity-hidden" id="hortatory-section">
+     <h2 style="color: #667eea; margin-bottom: 20px;">💬 Part 4: Write Solutions (Hortatory Task)</h2>
+     <p style="margin-bottom: 20px; color: #555;">Write solutions using <strong>Should, Must,</strong> or <strong>Have to</strong>:</p>
+     <div class="progress-section">
+      <div class="progress-label">
+       Progress: <span id="hortatory-progress-text">0/3</span>
+      </div>
+      <div class="progress-bar">
+       <div class="progress-fill" id="hortatory-progress-fill"></div>
+      </div>
+     </div>
+     <div id="hortatory-container"></div>
+     <div id="hortatory-message" class="message"></div>
+     <div class="button-group">
+      <button type="button" class="btn btn-secondary" onclick="handleBackToMenu()">← Back to Menu</button><button type="button" class="btn btn-primary" onclick="handleCompleteHortatory()">Next Activity →</button>
+     </div>
+    </div><!-- Part 5: Analytical -->
+    <div class="game-box activity-hidden" id="analytical-section">
+     <h2 style="color: #667eea; margin-bottom: 20px;">🔮 Part 5: Analytical Task (Possibilities)</h2>
+     <p style="margin-bottom: 20px; color: #555;">Imagine analyzing the future. What <strong>might</strong> happen if we change? What <strong>could</strong> happen if we don't?</p>
+     <div class="instructions">
+      <strong>Instructions:</strong> Read each situation and predict the result using Might, Could, or Will. 🔮
+     </div>
+     <div class="vocabulary-box">
+      <h4>🔮 Helpful Vocabulary for Part 5</h4>
+      <p><strong>Positive outcomes:</strong> live in peace • have more friends • be happy • trust each other • solve our problems</p>
+      <p><strong>Negative outcomes:</strong> destroy the world • lose our humanity • suffer • face destruction</p>
+     </div>
+     <div class="progress-section">
+      <div class="progress-label">
+       Progress: <span id="analytical-progress-text">0/3</span>
+      </div>
+      <div class="progress-bar">
+       <div class="progress-fill" id="analytical-progress-fill"></div>
+      </div>
+     </div>
+     <div id="analytical-container"></div>
+     <div id="analytical-message" class="message"></div>
+     <div class="button-group">
+      <button type="button" class="btn btn-secondary" onclick="handleBackToMenu()">← Back to Menu</button><button type="button" class="btn btn-primary" onclick="handleCompleteAnalytical()">Finish &amp; Save 🎉</button>
+     </div>
+    </div>
+    <div class="completion-box" id="completion-section">
+     <span class="emoji">🎉</span>
+     <h2>Excellent Work!</h2>
+     <p>You've completed all activities!</p>
+     <div class="stats">
+      <p><strong>Total Activities Completed:</strong> <span id="final-score">0</span>/5</p>
+      <p><strong>Status:</strong> ✅ Completed</p>
+     </div><button type="button" class="btn btn-primary" onclick="handleGoToThankYou()">Continue</button>
+    </div>
+    <div class="completion-box" id="thank-you-section">
+     <span class="emoji">💝</span>
+     <h2 style="font-size: 2em; line-height: 1.6;">Thank You for Your Hard Work!</h2>
+     <p style="font-size: 1.2em; margin-top: 40px; color: #667eea; font-weight: 600;">You've done an amazing job exploring world peace and modal verbs today. Keep spreading love and learning! 🌍💚</p><button type="button" class="btn btn-primary" style="margin-top: 40px;" onclick="location.reload()">Start Over</button>
+    </div>
+   </div>
+  </div>
+  <script>
+        const vocabData = [
+            { word: "Discrimination", definition: "Unfair treatment of someone different from you." },
+            { word: "Terrorism", definition: "Using violence and fear to control people." },
+            { word: "Guidance", definition: "Advice or help to find the right path." },
+            { word: "Racism", definition: "When people fight or treat others badly because of their race." }
+        ];
+
+        const listeningProblems = [
+            "War and killing",
+            "Pollution / Climate Change",
+            "Children crying",
+            "Racism",
+            "People lying",
+            "Corruption"
+        ];
+
+        const hortatorySentences = [
+            {
+                lyric: "Children hurt and you hear them cryin'"
+            },
+            {
+                lyric: "Wrong information always shown by the media"
+            },
+            {
+                lyric: "If you only have love for your own race / Then you only leave space to discriminate"
+            }
+        ];
+
+        const analyticalSentences = [
+            {
+                situation: "If we stop the wars..."
+            },
+            {
+                situation: "If we respect people from different countries..."
+            },
+            {
+                situation: "If we don't stop the violence..."
+            }
+        ];
+
+        let selectedWord = null;
+        let matchedPairs = 0;
+        let totalPairs = vocabData.length;
+        let completedActivities = {};
+        let shuffledDefinitions = [];
+        let studentName = '';
+        let studentClass = '';
+        let currentActivity = null;
+        const activities = ['vocab', 'listening', 'grammar', 'hortatory', 'analytical'];
+        
+        // Storage for all answers
+        let answerStorage = {
+            vocab: 0,
+            listening: { answer: '', problems: [] },
+            grammar: false,
+            hortatory: [],
+            analytical: []
+        };
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Initialize SDK
+        async function initSDK() {
+            if (window.dataSdk) {
+                const handler = {
+                    onDataChanged(data) {}
+                };
+                await window.dataSdk.init(handler);
+            }
+
+            if (window.elementSdk) {
+                const defaultConfig = {
+                    game_title: "World Peace & Modal Verbs"
+                };
+
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: (config) => {
+                        const titleEl = document.querySelector('h1');
+                        if (titleEl && config.game_title) {
+                            titleEl.textContent = '🌍 ' + config.game_title;
+                        }
+                    },
+                    mapToCapabilities: () => ({
+                        recolorables: [],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["game_title", config.game_title || defaultConfig.game_title]
+                    ])
+                });
+            }
+        }
+
+        // Navigation handlers wrapped in try-catch
+        function handleStartActivities() {
+            try {
+                startActivities();
+            } catch (e) {
+                console.error('Error starting activities:', e);
+            }
+        }
+
+        function handleGoToActivity(activity) {
+            try {
+                goToActivity(activity);
+            } catch (e) {
+                console.error('Error going to activity:', e);
+            }
+        }
+
+        function handleBackToMenu() {
+            try {
+                backToMenu();
+            } catch (e) {
+                console.error('Error going back to menu:', e);
+            }
+        }
+
+        function handleMarkVocabComplete() {
+            try {
+                markVocabComplete();
+            } catch (e) {
+                console.error('Error marking vocab complete:', e);
+            }
+        }
+
+        function handleCompleteListening() {
+            try {
+                completeListening();
+            } catch (e) {
+                console.error('Error completing listening:', e);
+            }
+        }
+
+        function handleMarkGrammarComplete() {
+            try {
+                markGrammarComplete();
+            } catch (e) {
+                console.error('Error marking grammar complete:', e);
+            }
+        }
+
+        function handleCompleteHortatory() {
+            try {
+                completeHortatory();
+            } catch (e) {
+                console.error('Error completing hortatory:', e);
+            }
+        }
+
+        function handleCompleteAnalytical() {
+            try {
+                completeAnalytical();
+            } catch (e) {
+                console.error('Error completing analytical:', e);
+            }
+        }
+
+        function handleGoToThankYou() {
+            try {
+                goToThankYou();
+            } catch (e) {
+                console.error('Error going to thank you:', e);
+            }
+        }
+
+        // Navigation
+        function startActivities() {
+            const name = document.getElementById('student-name').value.trim();
+            const classVal = document.getElementById('student-class').value.trim();
+
+            if (name.length < 2) {
+                alert('Please enter your name.');
+                return;
+            }
+
+            if (classVal.length < 1) {
+                alert('Please enter your class.');
+                return;
+            }
+
+            studentName = name;
+            studentClass = classVal;
+
+            document.getElementById('intro-section').classList.add('activity-hidden');
+            document.getElementById('menu-section').classList.remove('activity-hidden');
+            document.getElementById('menu-student-name').textContent = studentName;
+            
+            updateMenuStatuses();
+            updateOverallProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function goToActivity(activity) {
+            currentActivity = activity;
+            
+            document.getElementById('menu-section').classList.add('activity-hidden');
+            document.querySelectorAll('.activity-hidden').forEach(el => el.classList.add('activity-hidden'));
+            document.getElementById(activity + '-section').classList.remove('activity-hidden');
+            window.scrollTo(0, 0);
+
+            if (activity === 'vocab') renderVocab();
+            if (activity === 'listening') renderListening();
+            if (activity === 'grammar') {
+                // Grammar section just displays info
+            }
+            if (activity === 'hortatory') renderHortatory();
+            if (activity === 'analytical') renderAnalytical();
+        }
+
+        function backToMenu() {
+            document.querySelectorAll('.activity-hidden').forEach(el => el.classList.add('activity-hidden'));
+            document.getElementById('menu-section').classList.remove('activity-hidden');
+            updateMenuStatuses();
+            updateOverallProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function moveToNextActivity() {
+            const activityOrder = ['vocab', 'listening', 'grammar', 'hortatory', 'analytical'];
+            const currentIndex = activityOrder.indexOf(currentActivity);
+            
+            if (currentIndex < activityOrder.length - 1) {
+                const nextActivity = activityOrder[currentIndex + 1];
+                goToActivity(nextActivity);
+            } else {
+                finishGame();
+            }
+        }
+
+        function updateMenuStatuses() {
+            activities.forEach(activity => {
+                const statusEl = document.getElementById(`status-${activity}`);
+                if (completedActivities[activity]) {
+                    statusEl.textContent = '✅ Completed';
+                    statusEl.style.color = '#11998e';
+                } else {
+                    statusEl.textContent = 'Not Started';
+                    statusEl.style.color = 'inherit';
+                }
+            });
+        }
+
+        function updateOverallProgress() {
+            const completed = Object.keys(completedActivities).length;
+            const percentage = (completed / 5) * 100;
+            document.getElementById('overall-progress-fill').style.width = percentage + '%';
+            document.getElementById('overall-progress-text').textContent = `${completed}/5`;
+        }
+
+        // ===== VOCABULARY ACTIVITY =====
+        function renderVocab() {
+            matchedPairs = answerStorage.vocab;
+            const wordsContainer = document.getElementById('words-column');
+            const defsContainer = document.getElementById('definitions-column');
+            wordsContainer.innerHTML = '';
+            defsContainer.innerHTML = '';
+
+            shuffledDefinitions = shuffleArray(vocabData);
+
+            vocabData.forEach((item, index) => {
+                const wordEl = document.createElement('div');
+                wordEl.className = 'word-item';
+                wordEl.textContent = item.word;
+                wordEl.dataset.index = index;
+                wordEl.dataset.type = 'word';
+                
+                // Mark as locked if already matched
+                if (matchedPairs > 0 && answerStorage.vocab > 0) {
+                    const wasMatched = document.querySelector(`[data-type="word"][data-index="${index}"]`);
+                    if (wasMatched && wasMatched.classList.contains('locked')) {
+                        wordEl.classList.add('locked');
+                    }
+                }
+                
+                wordEl.onclick = () => selectWordVocab(index);
+                wordsContainer.appendChild(wordEl);
+            });
+
+            shuffledDefinitions.forEach((item) => {
+                const defEl = document.createElement('div');
+                defEl.className = 'definition-item';
+                defEl.textContent = item.definition;
+                defEl.dataset.index = item.word;
+                defEl.dataset.type = 'definition';
+                
+                // Mark as locked if already matched
+                const isMatched = vocabData.slice(0, matchedPairs).some(d => d.word === item.word);
+                if (isMatched && matchedPairs > 0) {
+                    defEl.classList.add('locked');
+                }
+                
+                defEl.onclick = () => selectDefVocab(item.word);
+                defsContainer.appendChild(defEl);
+            });
+            
+            updateVocabProgress();
+        }
+
+        function selectWordVocab(index) {
+            const wordEl = document.querySelector(`[data-type="word"][data-index="${index}"]`);
+            if (wordEl.classList.contains('locked')) return;
+
+            if (selectedWord !== null) {
+                const prevWordEl = document.querySelector(`[data-type="word"][data-index="${selectedWord}"]`);
+                prevWordEl.classList.remove('selected');
+            }
+
+            wordEl.classList.add('selected');
+            selectedWord = index;
+        }
+
+        function selectDefVocab(word) {
+            if (selectedWord === null) return;
+
+            const defEl = document.querySelector(`[data-type="definition"][data-index="${word}"]`);
+            if (defEl && defEl.classList.contains('locked')) return;
+
+            const selectedWordObj = vocabData[selectedWord];
+
+            if (selectedWordObj.word === word) {
+                const wordEl = document.querySelector(`[data-type="word"][data-index="${selectedWord}"]`);
+                wordEl.classList.remove('selected');
+                wordEl.classList.add('locked');
+                defEl.classList.add('locked');
+                selectedWord = null;
+                matchedPairs++;
+                answerStorage.vocab = matchedPairs;
+                updateVocabProgress();
+                showVocabMessage(`✅ Great! Pair matched!`);
+            } else {
+                showVocabMessage(`❌ Not a match. Try again!`);
+                const wordEl = document.querySelector(`[data-type="word"][data-index="${selectedWord}"]`);
+                wordEl.classList.remove('selected');
+                selectedWord = null;
+            }
+        }
+
+        function updateVocabProgress() {
+            const percentage = (matchedPairs / totalPairs) * 100;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-text').textContent = `${matchedPairs}/${totalPairs}`;
+        }
+
+        function showVocabMessage(text) {
+            const msgEl = document.getElementById('feedback-message');
+            msgEl.textContent = text;
+            msgEl.classList.add('success');
+            setTimeout(() => msgEl.classList.remove('success'), 2000);
+        }
+
+        function markVocabComplete() {
+            completedActivities['vocab'] = matchedPairs;
+            moveToNextActivity();
+        }
+
+        // ===== LISTENING ACTIVITY =====
+        function renderListening() {
+            const container = document.getElementById('listening-container');
+            container.innerHTML = '';
+
+            listeningProblems.forEach((problem, index) => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-item';
+                const isChecked = answerStorage.listening.problems.includes(problem) ? 'checked' : '';
+                label.innerHTML = `
+                    <input type="checkbox" id="problem-${index}" data-problem="${problem}" ${isChecked}>
+                    <span>${problem}</span>
+                `;
+                
+                // Add change listener to save automatically
+                label.querySelector('input').addEventListener('change', (e) => {
+                    const allProblems = Array.from(document.querySelectorAll('#listening-container input:checked'))
+                        .map(cb => cb.dataset.problem);
+                    answerStorage.listening.problems = allProblems;
+                });
+                
+                container.appendChild(label);
+            });
+            
+            // Restore discussion answer
+            const discussionEl = document.getElementById('discussion-answer');
+            if (discussionEl) {
+                discussionEl.value = answerStorage.listening.answer;
+                discussionEl.addEventListener('change', (e) => {
+                    answerStorage.listening.answer = e.target.value;
+                });
+            }
+        }
+
+        function completeListening() {
+            const answer = answerStorage.listening.answer.trim();
+            if (answer.length < 10) {
+                alert('Please write a meaningful answer to the discussion question.');
+                return;
+            }
+
+            completedActivities['listening'] = { problems: answerStorage.listening.problems.length, answer: answer };
+
+            const msgEl = document.getElementById('listening-message');
+            msgEl.textContent = '✅ Great! Your answer has been saved!';
+            msgEl.classList.add('success');
+
+            setTimeout(() => {
+                backToMenu();
+            }, 1500);
+        }
+
+        // ===== HORTATORY ACTIVITY =====
+        function renderHortatory() {
+            const container = document.getElementById('hortatory-container');
+            container.innerHTML = '';
+
+            hortatorySentences.forEach((item, index) => {
+                const savedAnswer = answerStorage.hortatory[index] || '';
+                const html = `
+                    <div class="question-box" style="margin-bottom: 25px;">
+                        <h3>Question ${index + 1}</h3>
+                        <p><strong>Lyric:</strong> "${item.lyric}"</p>
+                        <div class="textarea-group">
+                            <label>Your Sentence (Use Should, Must, or Have to):</label>
+                            <textarea id="hortatory-${index}" placeholder="We should...">${savedAnswer}</textarea>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+            
+            // Add event listeners to save answers
+            document.querySelectorAll('#hortatory-container textarea').forEach((el, index) => {
+                el.addEventListener('change', (e) => {
+                    answerStorage.hortatory[index] = e.target.value;
+                });
+                el.addEventListener('input', (e) => {
+                    answerStorage.hortatory[index] = e.target.value;
+                });
+            });
+        }
+
+        function updateHortatorytProgress(count) {
+            const percentage = (count / hortatorySentences.length) * 100;
+            document.getElementById('hortatory-progress-fill').style.width = percentage + '%';
+            document.getElementById('hortatory-progress-text').textContent = `${count}/${hortatorySentences.length}`;
+        }
+
+        function completeHortatory() {
+            let allFilled = true;
+
+            answerStorage.hortatory.forEach((answer) => {
+                if (answer.trim().length <= 5) {
+                    allFilled = false;
+                }
+            });
+
+            if (!allFilled) {
+                alert('Please write complete sentences for all questions!');
+                return;
+            }
+
+            completedActivities['hortatory'] = answerStorage.hortatory.length;
+            updateHortatorytProgress(answerStorage.hortatory.length);
+
+            const msgEl = document.getElementById('hortatory-message');
+            msgEl.textContent = '✅ Excellent! All answers have been saved!';
+            msgEl.classList.add('success');
+
+            setTimeout(() => {
+                backToMenu();
+            }, 1500);
+        }
+
+        // ===== ANALYTICAL ACTIVITY =====
+        function renderAnalytical() {
+            const container = document.getElementById('analytical-container');
+            container.innerHTML = '';
+
+            analyticalSentences.forEach((item, index) => {
+                const savedAnswer = answerStorage.analytical[index] || '';
+                const html = `
+                    <div class="question-box" style="margin-bottom: 25px;">
+                        <h3>Situation ${index + 1}</h3>
+                        <p><strong>Situation:</strong> "${item.situation}"</p>
+                        <div class="textarea-group">
+                            <label>Your Sentence (Use Might, Could, or Will):</label>
+                            <textarea id="analytical-${index}" placeholder="The world might...">${savedAnswer}</textarea>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+            
+            // Add event listeners to save answers
+            document.querySelectorAll('#analytical-container textarea').forEach((el, index) => {
+                el.addEventListener('change', (e) => {
+                    answerStorage.analytical[index] = e.target.value;
+                });
+                el.addEventListener('input', (e) => {
+                    answerStorage.analytical[index] = e.target.value;
+                });
+            });
+        }
+
+        function updateAnalyticalProgress(count) {
+            const percentage = (count / analyticalSentences.length) * 100;
+            document.getElementById('analytical-progress-fill').style.width = percentage + '%';
+            document.getElementById('analytical-progress-text').textContent = `${count}/${analyticalSentences.length}`;
+        }
+
+        function completeAnalytical() {
+            let allFilled = true;
+
+            answerStorage.analytical.forEach((answer) => {
+                if (answer.trim().length <= 5) {
+                    allFilled = false;
+                }
+            });
+
+            if (!allFilled) {
+                alert('Please write complete sentences for all situations!');
+                return;
+            }
+
+            completedActivities['analytical'] = answerStorage.analytical.length;
+            completedActivities['vocab'] = completedActivities['vocab'] || answerStorage.vocab;
+            updateAnalyticalProgress(answerStorage.analytical.length);
+
+            const msgEl = document.getElementById('analytical-message');
+            msgEl.textContent = '✅ Perfect! All predictions have been saved!';
+            msgEl.classList.add('success');
+
+            setTimeout(() => {
+                finishGame();
+            }, 1500);
+        }
+
+        function markGrammarComplete() {
+            completedActivities['grammar'] = true;
+            moveToNextActivity();
+        }
+
+        async function saveActivityData() {
+            if (window.dataSdk) {
+                try {
+                    // Prepare vocabulary answers
+                    const vocabAnswers = vocabData.map((item, index) => {
+                        return `${item.word}: ${item.definition}`;
+                    }).join(" | ");
+
+                    // Prepare listening problems
+                    const listeningProblems = answerStorage.listening.problems.join(", ");
+
+                    // Prepare hortatory answers
+                    const hortatorySummary = answerStorage.hortatory.map((answer, index) => {
+                        return `Q${index + 1}: ${answer}`;
+                    }).join(" | ");
+
+                    // Prepare analytical answers
+                    const analyticalSummary = answerStorage.analytical.map((answer, index) => {
+                        return `S${index + 1}: ${answer}`;
+                    }).join(" | ");
+
+                    const result = await window.dataSdk.create({
+                        student_name: studentName,
+                        student_class: studentClass,
+                        vocabulary_answers: vocabAnswers,
+                        listening_problems: listeningProblems,
+                        listening_answer: answerStorage.listening.answer,
+                        hortatory_answers: hortatorySummary,
+                        analytical_answers: analyticalSummary,
+                        submission_date: new Date().toISOString()
+                    });
+
+                    if (!result.isOk) {
+                        console.error('Error saving data:', result.error);
+                    }
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                }
+            }
+        }
+
+        async function finishGame() {
+            try {
+                // Save data first
+                await saveActivityData();
+
+                // Hide all sections
+                document.getElementById('intro-section').classList.add('activity-hidden');
+                document.getElementById('menu-section').classList.add('activity-hidden');
+                document.getElementById('vocab-section').classList.add('activity-hidden');
+                document.getElementById('listening-section').classList.add('activity-hidden');
+                document.getElementById('grammar-section').classList.add('activity-hidden');
+                document.getElementById('hortatory-section').classList.add('activity-hidden');
+                document.getElementById('analytical-section').classList.add('activity-hidden');
+                document.getElementById('completion-section').classList.add('activity-hidden');
+                
+                // Show thank you page
+                document.getElementById('thank-you-section').classList.remove('activity-hidden');
+                
+                window.scrollTo(0, 0);
+            } catch (error) {
+                console.error('Error in finishGame:', error);
+            }
+        }
+
+        function goToThankYou() {
+            try {
+                // Hide completion section
+                const completionEl = document.getElementById('completion-section');
+                if (completionEl) {
+                    completionEl.classList.add('activity-hidden');
+                }
+                
+                // Show thank you section
+                const thankYouEl = document.getElementById('thank-you-section');
+                if (thankYouEl) {
+                    thankYouEl.classList.remove('activity-hidden');
+                }
+                
+                window.scrollTo(0, 0);
+            } catch (error) {
+                console.error('Error in goToThankYou:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initSDK();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cc04824316d7e17',t:'MTc3MDc3NTUzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
